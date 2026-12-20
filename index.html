@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magnetic phone LED light</title>
+<meta name="claude:search" content="An interactive 3D model of an ultra-compact magnetic LED light that clips to a phone and runs from its USB-C port. Rotate and zoom the model, press the inline switch to step through Low, Medium and High brightness, and pull the parts apart in an exploded view. A product viewer with specs, a circuit block diagram and real millimetre dimensions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1f3a5c;--deep:#132741;--ink:#f2f6fb;--soft:#b9c9dc;--led:#fff3cf;--blue:#4aa3ff;--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:20px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:24px;align-items:center;padding:36px 20px 20px;max-width:1240px;margin:0 auto}
+.hero p{color:var(--soft);max-width:44ch}
+#stage{position:relative;height:min(72vh,640px);border-radius:20px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#2d5585,var(--deep) 70%)}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft)}
+.tag{position:absolute;left:0;top:0;pointer-events:none;font-size:13px;font-weight:600;background:rgba(10,22,38,.78);border:1px solid var(--line);padding:4px 10px;border-radius:99px;white-space:nowrap;transform:translate(14px,-50%);transition:opacity .2s}
+.tag::before{content:"";position:absolute;left:-12px;top:50%;width:12px;border-top:1px solid var(--soft)}
+.panel{display:grid;gap:14px;margin-top:22px}
+.label{font-size:13px;color:var(--soft);margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 15px Inter,sans-serif;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{background:rgba(255,255,255,.15)}
+button[aria-pressed=true]{background:var(--led);color:#1a1a1a;border-color:var(--led)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hint{font-size:13px;color:var(--soft)}
+section{padding:56px 0;border-top:1px solid var(--line)}
+.dims{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px}
+.dims b{display:block;font:700 clamp(34px,4.5vw,48px)/1 "Space Grotesk",sans-serif;color:var(--led)}
+.dims span{color:var(--soft)}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.flow div{flex:1 1 180px;background:var(--deep);border-radius:14px;padding:16px 18px}
+.flow div b{display:block;font-family:"Space Grotesk",sans-serif;font-size:19px}
+.flow div small{color:var(--soft);font-size:14px}
+.flow i{align-self:center;color:var(--blue);font-style:normal;font-size:22px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+.feat h3{font-size:19px;margin-bottom:6px}.feat p{margin:0;color:var(--soft)}
+footer{padding:28px 0 40px;color:var(--soft);font-size:13px;border-top:1px solid var(--line)}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}#stage{height:60vh}.flow i{display:none}}
+@media(prefers-reduced-motion:reduce){.tag{transition:none}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div>
+    <h1>A flash-sized light that rides on your phone</h1>
+    <p>5 × 4 × 1.5 mm LED module, magnetic mount, three brightness steps, powered straight from the phone's USB-C port. Drag to turn it, scroll or pinch to zoom, and tap the switch button on the model.</p>
+    <div class="panel">
+      <div><div class="label">Brightness</div>
+        <div class="seg" id="lvl">
+          <button data-l="0">Off</button><button data-l="1">Low</button><button data-l="2">Medium</button><button data-l="3" aria-pressed="true">High</button>
+        </div></div>
+      <div><div class="label">Look at</div>
+        <div class="seg" id="views">
+          <button data-v="all" aria-pressed="true">Whole cable</button><button data-v="led">LED module</button><button data-v="sw">Switch</button><button data-v="usb">USB-C plug</button>
+        </div></div>
+      <div class="seg"><button id="explode" aria-pressed="false">Exploded view</button><button id="spin" aria-pressed="true">Auto-rotate</button></div>
+      <div class="hint">Model built to the product's stated dimensions, in millimetres.</div>
+    </div>
+  </div>
+  <div id="stage"><div id="load">Loading 3D model…</div></div>
+</div>
+
+<main class="wrap">
+  <section>
+    <h2>Smaller than a fingernail</h2>
+    <div class="dims">
+      <div><b>5 mm</b><span>LED module width</span></div>
+      <div><b>4 mm</b><span>Module height</span></div>
+      <div><b>1.5 mm</b><span>Module thickness</span></div>
+      <div><b>5 V</b><span>Input from USB-C</span></div>
+      <div><b>3</b><span>Brightness levels</span></div>
+    </div>
+  </section>
+  <section>
+    <h2>How the power gets to the LED</h2>
+    <div class="flow">
+      <div><b>USB-C</b><small>5 V from the phone's charging port</small></div><i>→</i>
+      <div><b>Protection &amp; regulator</b><small>Steps 5 V down to 3.3 V</small></div><i>→</i>
+      <div><b>Current control</b><small>Low, Medium and High levels</small></div><i>→</i>
+      <div><b>LED</b><small>One warm-white emitter</small></div>
+    </div>
+  </section>
+  <section>
+    <h2>What it does</h2>
+    <div class="feat">
+      <div><h3>Magnetic mount</h3><p>A magnet on the back of the module holds it beside the camera bump, so it lights whatever the camera sees.</p></div>
+      <div><h3>Inline 3-step switch</h3><p>One button cycles the level; three indicator dots show Low, Medium or High at a glance.</p></div>
+      <div><h3>No battery to charge</h3><p>It draws power from the phone through the USB-C plug, so it is ready whenever the phone is.</p></div>
+    </div>
+  </section>
+</main>
+<footer class="wrap">3D model: led-light.glb (14 named parts). Concept product; dimensions from the product sheet.</footer>
+
+<script src="led-model.js"></script>
+<script>setTimeout(()=>{const l=document.getElementById('load');if(l)l.textContent='The 3D viewer did not start. Check your internet connection (it loads Three.js from a CDN) and reload.'},20000)</script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+{
+const stage=document.getElementById('stage'), $=s=>document.querySelector(s);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x15304f);
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),0.04).texture;
+scene.environmentIntensity=1;scene.add(new THREE.HemisphereLight(0xdfeaff,0x1a2a40,1.2));
+const cam=new THREE.PerspectiveCamera(30,1,0.5,2000);
+const ctl=new OrbitControls(cam,renderer.domElement);
+ctl.enableDamping=true;ctl.autoRotate=true;ctl.autoRotateSpeed=1.2;ctl.minDistance=8;ctl.maxDistance=500;
+const key=new THREE.DirectionalLight(0xffffff,1.2);key.position.set(60,80,120);scene.add(key);
+const glow=new THREE.PointLight(0xffe2a8,0,60,2);scene.add(glow);
+
+const composer=new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene,cam));
+const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),0.9,0.5,0.85);
+composer.addPass(bloom);composer.addPass(new OutputPass());
+
+// Camera presets in mm (model is rescaled so 1 unit = 1 mm, LED at origin)
+const VIEWS={all:[0,-64,0,330],led:[0,0,0,22],sw:[0,-41,0,55],usb:[0,-121,0,50]};
+let goal=null;
+function setView(v){const [x,y,z,d]=VIEWS[v];const dir=cam.position.clone().sub(ctl.target).normalize();goal={t:new THREE.Vector3(x,y,z),p:new THREE.Vector3(x,y,z).addScaledVector(dir,d)};}
+
+const P={};let level=3,exploded=0,explodeGoal=0;
+const tags=[['led_lens','Magnetic LED module'],['switch_button','3-step switch'],['usb_shell','USB-C, 5 V']].map(([n,t])=>{const e=document.createElement('div');e.className='tag';e.textContent=t;stage.append(e);return {n,e};});
+
+new GLTFLoader().parse(Uint8Array.from(atob(window.GLB64),c=>c.charCodeAt(0)).buffer,'',g=>{
+  const root=g.scene;
+  const box=new THREE.Box3().setFromObject(root),size=box.getSize(new THREE.Vector3());
+  root.scale.setScalar(130.75/size.y); // file height is 130.75 mm
+  root.updateMatrixWorld(true);
+  const b2=new THREE.Box3().setFromObject(root);
+  root.position.y-=b2.max.y-2; root.position.x-=(b2.min.x+b2.max.x)/2; // LED top at y=+2 mm
+  root.traverse(o=>{if(o.isMesh){o.material=o.material.clone();P[o.name]=o;o.userData.home=o.position.clone();o.geometry.computeBoundingBox();o.userData.mid=o.geometry.boundingBox.getCenter(new THREE.Vector3());}});
+  scene.add(root);
+  root.updateMatrixWorld(true);
+  // which way is "front" (lens side) in world space
+  const lc=new THREE.Box3().setFromObject(P.led_lens).getCenter(new THREE.Vector3()),bc=new THREE.Box3().setFromObject(P.led_body).getCenter(new THREE.Vector3());
+  P.front=lc.sub(bc).normalize();
+  glow.position.copy(P.front).multiplyScalar(6);
+  ctl.target.set(0,-64,0);cam.position.set(0,-64,0).add(new THREE.Vector3(0.6,0.25,1).normalize().multiplyScalar(VIEWS.all[3]));
+  $('#load').remove();applyLevel();
+},err=>{$('#load').textContent='The 3D model could not load.';console.error(err);});
+
+// exploded offsets: part -> [along front (mm), down (mm)]
+const EX={led_lens:[5,0],led_bezel:[3,0],magnet:[-4,0],switch_button:[6,0],ind_high:[3,0],ind_med:[3,0],ind_low:[3,0],usb_shell:[0,-9],usb_tongue:[0,-15],cable_top:[-1.5,-4],cable_bottom:[-1.5,4]};
+function applyExplode(k){for(const n in EX){const o=P[n];if(!o)continue;const [f,d]=EX[n];
+  // offsets are in world mm; convert to parent's local space
+  const w=P.front.clone().multiplyScalar(f*k).add(new THREE.Vector3(0,d*k,0)).divideScalar(o.parent.getWorldScale(new THREE.Vector3()).x);
+  o.position.copy(o.userData.home).add(w);}}
+
+function applyLevel(){
+  if(!P.led_lens)return;
+  const s=[0,0.35,0.7,1][level];
+  P.led_lens.material.emissiveIntensity=s*2.5+0.02;P.s=s;
+  glow.intensity=s*250;
+  [['ind_low',1],['ind_med',2],['ind_high',3]].forEach(([n,i])=>P[n].material.emissiveIntensity=level>=i?3:0.05);
+  document.querySelectorAll('#lvl button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===level));
+}
+$('#lvl').onclick=e=>{const b=e.target.closest('button');if(b){level=+b.dataset.l;applyLevel();}};
+$('#views').onclick=e=>{const b=e.target.closest('button');if(!b)return;setView(b.dataset.v);document.querySelectorAll('#views button').forEach(x=>x.setAttribute('aria-pressed',x===b));};
+$('#explode').onclick=e=>{explodeGoal=1-explodeGoal;e.currentTarget.setAttribute('aria-pressed',!!explodeGoal);};
+$('#spin').onclick=e=>{ctl.autoRotate=!ctl.autoRotate;e.currentTarget.setAttribute('aria-pressed',ctl.autoRotate);};
+ctl.addEventListener('start',()=>{goal=null;});
+
+// click the switch button on the model to step the level, like the real one
+const ray=new THREE.Raycaster(),m=new THREE.Vector2();let down;
+renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+renderer.domElement.addEventListener('pointerup',e=>{
+  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5||!P.switch_button)return;
+  const r=renderer.domElement.getBoundingClientRect();m.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(m,cam);
+  if(ray.intersectObjects([P.switch_button,P.switch_body]).length){level=(level+1)%4;applyLevel();P.switch_button.userData.press=1;}
+});
+
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){ctl.autoRotate=false;$('#spin').setAttribute('aria-pressed',false);}
+const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);composer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();});
+ro.observe(stage);
+
+const v=new THREE.Vector3();
+renderer.setAnimationLoop(()=>{
+  if(goal){ctl.target.lerp(goal.t,0.08);cam.position.lerp(goal.p,0.08);if(cam.position.distanceTo(goal.p)<0.2)goal=null;}
+  if(P.led_lens){
+    exploded+=(explodeGoal-exploded)*0.1;applyExplode(exploded);
+    const sb=P.switch_button;if(sb.userData.press){sb.userData.press*=0.8;sb.position.addScaledVector(P.front,-sb.userData.press*0.6/sb.parent.getWorldScale(v).x);if(sb.userData.press<0.01)sb.userData.press=0;}
+    const r=renderer.domElement.getBoundingClientRect();
+    for(const t of tags){P[t.n].localToWorld(v.copy(P[t.n].userData.mid)).project(cam);
+      t.e.style.opacity=v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1?1:0;
+      t.e.style.left=((v.x+1)/2*r.width)+'px';t.e.style.top=((1-v.y)/2*r.height)+'px';}
+  }
+  if(P.led_lens)bloom.strength=(0.25+P.s*0.9)*Math.min(1,cam.position.distanceTo(ctl.target)/200);
+  ctl.update();composer.render();
+});
+}
+</script>
+</body>
+</html>
